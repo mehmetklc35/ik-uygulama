@@ -1,38 +1,104 @@
-// FlatList: React Native'de uzun listeleri göstermenin standart yolu.
-// Web'de employees.map(...) ile hepsini bir anda render edersin;
-// FlatList ise ekranda görünmeyen öğeleri render etmez (performans için).
+// useMemo: arama/filtre her tuş vuruşunda TÜM listeyi yeniden hesaplamak
+// yerine, sadece searchQuery/selectedDepartment/employees değiştiğinde
+// yeniden hesaplar. Küçük listede fark etmez ama doğru alışkanlık bu.
 
-import React from 'react';
-import { View, Text, StyleSheet, FlatList, TouchableOpacity } from 'react-native';
+import React, { useMemo, useState } from 'react';
+import { View, Text, StyleSheet, FlatList, TouchableOpacity, TextInput } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { colors, spacing, radius } from '../theme/theme';
-import { employees } from '../data/employees';
+import { useEmployees } from '../context/EmployeeContext';
 
 function initials(name) {
-  return name
-    .split(' ')
-    .map((p) => p[0])
-    .join('')
-    .slice(0, 2)
-    .toUpperCase();
+  return name.split(' ').map((p) => p[0]).join('').slice(0, 2).toUpperCase();
+}
+
+// Türkçe karakterler (İ/i, I/ı) yüzünden normal toLowerCase() bazen yanlış
+// sonuç verir - 'tr' locale'i ile karşılaştırmak daha güvenilir.
+function normalize(text) {
+  return text.toLocaleLowerCase('tr-TR');
 }
 
 export default function EmployeesScreen({ navigation }) {
+  const { employees } = useEmployees();
+  const [query, setQuery] = useState('');
+  const [selectedDept, setSelectedDept] = useState('Tümü');
+
+  const departments = useMemo(
+    () => ['Tümü', ...new Set(employees.map((e) => e.department))],
+    [employees]
+  );
+
+  const filtered = useMemo(() => {
+    return employees.filter((e) => {
+      const matchesDept = selectedDept === 'Tümü' || e.department === selectedDept;
+      const q = normalize(query.trim());
+      const matchesQuery =
+        q === '' ||
+        normalize(e.name).includes(q) ||
+        normalize(e.position).includes(q) ||
+        normalize(e.department).includes(q);
+      return matchesDept && matchesQuery;
+    });
+  }, [employees, query, selectedDept]);
+
   return (
     <SafeAreaView style={styles.container} edges={['top']}>
       <View style={styles.header}>
-        <Text style={styles.title}>Çalışanlar</Text>
-        <Text style={styles.count}>{employees.length} kişi</Text>
+        <View>
+          <Text style={styles.title}>Çalışanlar</Text>
+          <Text style={styles.count}>{filtered.length} / {employees.length} kişi</Text>
+        </View>
+        <TouchableOpacity
+          style={styles.addButton}
+          onPress={() => navigation.navigate('EmployeeForm', { mode: 'add' })}
+        >
+          <Ionicons name="add" size={24} color="#fff" />
+        </TouchableOpacity>
+      </View>
+
+      <View style={styles.searchWrap}>
+        <Ionicons name="search-outline" size={18} color={colors.textMuted} />
+        <TextInput
+          style={styles.searchInput}
+          placeholder="İsim, departman veya pozisyon ara..."
+          placeholderTextColor={colors.textMuted}
+          value={query}
+          onChangeText={setQuery}
+        />
+        {query.length > 0 && (
+          <TouchableOpacity onPress={() => setQuery('')}>
+            <Ionicons name="close-circle" size={18} color={colors.textMuted} />
+          </TouchableOpacity>
+        )}
       </View>
 
       <FlatList
-        data={employees}
+        horizontal
+        showsHorizontalScrollIndicator={false}
+        data={departments}
+        keyExtractor={(item) => item}
+        contentContainerStyle={styles.chipsRow}
+        renderItem={({ item }) => (
+          <TouchableOpacity
+            style={[styles.chip, selectedDept === item && styles.chipActive]}
+            onPress={() => setSelectedDept(item)}
+          >
+            <Text style={[styles.chipText, selectedDept === item && styles.chipTextActive]}>
+              {item}
+            </Text>
+          </TouchableOpacity>
+        )}
+      />
+
+      <FlatList
+        data={filtered}
         keyExtractor={(item) => item.id}
         contentContainerStyle={{ padding: spacing.md }}
+        ListEmptyComponent={
+          <Text style={styles.emptyText}>Aramanla eşleşen çalışan bulunamadı.</Text>
+        }
         renderItem={({ item }) => (
-          // TouchableOpacity: web'deki <button onClick> karşılığı.
-          // Dokununca hafifçe saydamlaşarak geri bildirim verir.
           <TouchableOpacity
             style={styles.row}
             onPress={() => navigation.navigate('EmployeeDetail', { employee: item })}
@@ -63,6 +129,37 @@ const styles = StyleSheet.create({
   },
   title: { fontSize: 24, fontWeight: '700', color: colors.text },
   count: { fontSize: 13, color: colors.textMuted },
+  addButton: {
+    width: 40, height: 40, borderRadius: 20,
+    backgroundColor: colors.primary, alignItems: 'center', justifyContent: 'center',
+  },
+  searchWrap: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: colors.card,
+    borderRadius: radius.md,
+    borderWidth: 1,
+    borderColor: colors.border,
+    marginHorizontal: spacing.md,
+    marginTop: spacing.md,
+    paddingHorizontal: spacing.md,
+    height: 44,
+    gap: spacing.sm,
+  },
+  searchInput: { flex: 1, fontSize: 14, color: colors.text },
+  chipsRow: { paddingHorizontal: spacing.md, paddingVertical: spacing.md, gap: spacing.sm },
+  chip: {
+    paddingHorizontal: spacing.md,
+    paddingVertical: 8,
+    borderRadius: radius.lg,
+    backgroundColor: colors.card,
+    borderWidth: 1,
+    borderColor: colors.border,
+    marginRight: spacing.sm,
+  },
+  chipActive: { backgroundColor: colors.primary, borderColor: colors.primary },
+  chipText: { fontSize: 13, color: colors.textMuted, fontWeight: '600' },
+  chipTextActive: { color: '#fff' },
   row: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -72,15 +169,12 @@ const styles = StyleSheet.create({
     marginBottom: spacing.sm,
   },
   avatar: {
-    width: 44,
-    height: 44,
-    borderRadius: 22,
-    backgroundColor: colors.primary,
-    alignItems: 'center',
-    justifyContent: 'center',
+    width: 44, height: 44, borderRadius: 22,
+    backgroundColor: colors.primary, alignItems: 'center', justifyContent: 'center',
     marginRight: spacing.md,
   },
   avatarText: { color: '#fff', fontWeight: '700' },
   name: { fontSize: 15, fontWeight: '600', color: colors.text },
   role: { fontSize: 12, color: colors.textMuted, marginTop: 2 },
+  emptyText: { fontSize: 13, color: colors.textMuted, fontStyle: 'italic', textAlign: 'center', marginTop: spacing.lg },
 });
