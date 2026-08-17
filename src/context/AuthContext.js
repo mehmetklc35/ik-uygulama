@@ -9,19 +9,19 @@
 // sadece login() fonksiyonunun İÇİ değişecek.
 
 import React, { createContext, useContext, useState } from 'react';
-import { employees } from '../data/employees';
 
 const AuthContext = createContext(null);
 
 export function AuthProvider({ children }) {
   const [currentUser, setCurrentUser] = useState(null);
 
-  // Gerçek bir API çağrısıymış gibi Promise + gecikme kullanıyoruz.
-  // Böylece login ekranında "yükleniyor" durumunu da gerçekçi şekilde öğreniyoruz.
-  function login(email, password) {
+  // Artık employees.js'i doğrudan içeri almıyoruz — bunun yerine login()
+  // çağrılırken güncel çalışan listesi dışarıdan (EmployeeContext'ten) veriliyor.
+  // Böylece admin'in az önce eklediği yeni bir çalışan da hemen giriş yapabiliyor.
+  function login(email, password, employeesList) {
     return new Promise((resolve, reject) => {
       setTimeout(() => {
-        const found = employees.find(
+        const found = employeesList.find(
           (e) => e.email.toLowerCase() === email.trim().toLowerCase()
         );
 

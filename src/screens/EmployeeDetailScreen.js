@@ -1,12 +1,9 @@
-// Bu ekran, bir önceki ekrandan navigation.navigate('EmployeeDetail', { employee })
-// ile gönderilen veriyi route.params üzerinden alıyor.
-// Web'deki React Router'daki useParams / location.state mantığının aynısı.
-
 import React from 'react';
-import { View, Text, StyleSheet } from 'react-native';
+import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { colors, spacing, radius } from '../theme/theme';
+import { useEmployees } from '../context/EmployeeContext';
 
 function InfoRow({ icon, label, value }) {
   return (
@@ -20,8 +17,12 @@ function InfoRow({ icon, label, value }) {
   );
 }
 
-export default function EmployeeDetailScreen({ route }) {
-  const { employee } = route.params;
+export default function EmployeeDetailScreen({ route, navigation }) {
+  const { getEmployeeById } = useEmployees();
+  // route.params.employee, listeden tıklanan andaki veriyi taşıyor ama
+  // düzenleme sonrası bayatlayabilir. Bu yüzden id ile context'ten GÜNCEL
+  // veriyi çekiyoruz; bulunamazsa (silinmişse) route.params'a düşüyoruz.
+  const employee = getEmployeeById(route.params.employee.id) ?? route.params.employee;
 
   return (
     <SafeAreaView style={styles.container} edges={['top']}>
@@ -40,7 +41,30 @@ export default function EmployeeDetailScreen({ route }) {
         <InfoRow icon="mail-outline" label="E-posta" value={employee.email} />
         <InfoRow icon="call-outline" label="Telefon" value={employee.phone} />
         <InfoRow icon="calendar-outline" label="İşe Başlama" value={employee.startDate} />
+        <InfoRow
+          icon="shield-outline"
+          label="Rol"
+          value={employee.role === 'admin' ? 'Yönetici' : 'Çalışan'}
+        />
       </View>
+
+      <TouchableOpacity
+        style={styles.editButton}
+        onPress={() => navigation.navigate('EmployeeForm', { mode: 'edit', employee })}
+      >
+        <Ionicons name="create-outline" size={18} color="#fff" />
+        <Text style={styles.editButtonText}>Düzenle</Text>
+      </TouchableOpacity>
+
+      <TouchableOpacity
+        style={styles.payrollButton}
+        onPress={() =>
+          navigation.navigate('EmployeePayroll', { employeeId: employee.id, employeeName: employee.name })
+        }
+      >
+        <Ionicons name="cash-outline" size={18} color={colors.primary} />
+        <Text style={styles.payrollButtonText}>Bordro Geçmişi</Text>
+      </TouchableOpacity>
     </SafeAreaView>
   );
 }
@@ -49,12 +73,8 @@ const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: colors.background },
   header: { alignItems: 'center', paddingVertical: spacing.lg },
   avatar: {
-    width: 72,
-    height: 72,
-    borderRadius: 36,
-    backgroundColor: colors.primary,
-    alignItems: 'center',
-    justifyContent: 'center',
+    width: 72, height: 72, borderRadius: 36,
+    backgroundColor: colors.primary, alignItems: 'center', justifyContent: 'center',
     marginBottom: spacing.sm,
   },
   avatarText: { color: '#fff', fontWeight: '700', fontSize: 22 },
@@ -75,4 +95,16 @@ const styles = StyleSheet.create({
   },
   infoLabel: { fontSize: 12, color: colors.textMuted },
   infoValue: { fontSize: 14, color: colors.text, fontWeight: '600', marginTop: 1 },
+  editButton: {
+    flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: spacing.sm,
+    backgroundColor: colors.primary, marginHorizontal: spacing.md, marginTop: spacing.lg,
+    paddingVertical: spacing.md, borderRadius: radius.md,
+  },
+  editButtonText: { color: '#fff', fontWeight: '700', fontSize: 14 },
+  payrollButton: {
+    flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: spacing.sm,
+    backgroundColor: colors.card, marginHorizontal: spacing.md, marginTop: spacing.sm,
+    paddingVertical: spacing.md, borderRadius: radius.md, borderWidth: 1, borderColor: colors.border,
+  },
+  payrollButtonText: { color: colors.primary, fontWeight: '700', fontSize: 14 },
 });

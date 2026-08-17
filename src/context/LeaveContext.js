@@ -17,8 +17,22 @@ export function LeaveProvider({ children }) {
     );
   }
 
+  // Çalışan yeni bir izin talebi oluşturduğunda çağrılır.
+  // Yeni talep her zaman 'Bekliyor' durumuyla başlar - admin onaylayana/reddedene kadar.
+  function createRequest(employeeId, employeeName, data) {
+    const newRequest = {
+      id: 'l' + Date.now().toString(),
+      employeeId,
+      employeeName,
+      status: 'Bekliyor',
+      ...data,
+    };
+    setRequests((prev) => [newRequest, ...prev]);
+    return newRequest;
+  }
+
   return (
-    <LeaveContext.Provider value={{ requests, updateStatus }}>
+    <LeaveContext.Provider value={{ requests, updateStatus, createRequest }}>
       {children}
     </LeaveContext.Provider>
   );

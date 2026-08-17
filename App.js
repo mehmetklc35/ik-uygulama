@@ -4,6 +4,8 @@ import React from 'react';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { AuthProvider, useAuth } from './src/context/AuthContext';
 import { LeaveProvider } from './src/context/LeaveContext';
+import { EmployeeProvider } from './src/context/EmployeeContext';
+import { PayrollProvider } from './src/context/PayrollContext';
 import RootNavigator from './src/navigation/RootNavigator';
 import LoginScreen from './src/screens/LoginScreen';
 
@@ -15,13 +17,15 @@ function Gate() {
 export default function App() {
   return (
     <SafeAreaProvider>
-      <AuthProvider>
-        {/* LeaveProvider, AuthProvider'ın İÇİNDE olabilir çünkü izin verisi
-            kullanıcı bilgisine bağımlı değil, ayrı bir veri kaynağı. */}
-        <LeaveProvider>
-          <Gate />
-        </LeaveProvider>
-      </AuthProvider>
+      <EmployeeProvider>
+        <AuthProvider>
+          <LeaveProvider>
+            <PayrollProvider>
+              <Gate />
+            </PayrollProvider>
+          </LeaveProvider>
+        </AuthProvider>
+      </EmployeeProvider>
     </SafeAreaProvider>
   );
 }

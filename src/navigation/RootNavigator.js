@@ -12,7 +12,11 @@ import { Ionicons } from '@expo/vector-icons';
 import HomeScreen from '../screens/HomeScreen';
 import EmployeesScreen from '../screens/EmployeesScreen';
 import EmployeeDetailScreen from '../screens/EmployeeDetailScreen';
+import EmployeeFormScreen from '../screens/EmployeeFormScreen';
 import LeaveScreen from '../screens/LeaveScreen';
+import LeaveRequestFormScreen from '../screens/LeaveRequestFormScreen';
+import PayrollListScreen from '../screens/PayrollListScreen';
+import PayslipDetailScreen from '../screens/PayslipDetailScreen';
 import AdminScreen from '../screens/AdminScreen';
 import ProfileScreen from '../screens/ProfileScreen';
 import { colors } from '../theme/theme';
@@ -20,13 +24,58 @@ import { useAuth } from '../context/AuthContext';
 
 const Tab = createBottomTabNavigator();
 const EmployeesStack = createNativeStackNavigator();
+const LeaveStack = createNativeStackNavigator();
+const PayrollStack = createNativeStackNavigator();
 
 function EmployeesStackScreen() {
   return (
     <EmployeesStack.Navigator>
       <EmployeesStack.Screen name="EmployeesList" component={EmployeesScreen} options={{ headerShown: false }} />
       <EmployeesStack.Screen name="EmployeeDetail" component={EmployeeDetailScreen} options={{ title: 'Çalışan Detayı' }} />
+      <EmployeesStack.Screen
+        name="EmployeeForm"
+        component={EmployeeFormScreen}
+        options={({ route }) => ({
+          title: route.params?.mode === 'edit' ? 'Çalışanı Düzenle' : 'Yeni Çalışan',
+        })}
+      />
+      {/* Admin, bir çalışanın detayından bordro geçmişine bakabiliyor.
+          Aynı PayrollListScreen/PayslipDetailScreen bileşenlerini, çalışanın
+          kendi "Bordrom" sekmesindeki stack'te de kullanıyoruz (kod tekrarı yok). */}
+      <EmployeesStack.Screen
+        name="EmployeePayroll"
+        component={PayrollListScreen}
+        options={{ title: 'Bordro Geçmişi' }}
+      />
+      <EmployeesStack.Screen
+        name="PayslipDetail"
+        component={PayslipDetailScreen}
+        options={{ title: 'Bordro Detayı' }}
+      />
     </EmployeesStack.Navigator>
+  );
+}
+
+function LeaveStackScreen() {
+  return (
+    <LeaveStack.Navigator>
+      <LeaveStack.Screen name="LeaveList" component={LeaveScreen} options={{ headerShown: false }} />
+      <LeaveStack.Screen
+        name="LeaveRequestForm"
+        component={LeaveRequestFormScreen}
+        options={{ title: 'Yeni İzin Talebi' }}
+      />
+    </LeaveStack.Navigator>
+  );
+}
+
+// Çalışanın kendi "Bordrom" sekmesi: liste -> detay.
+function PayrollStackScreen() {
+  return (
+    <PayrollStack.Navigator>
+      <PayrollStack.Screen name="PayrollList" component={PayrollListScreen} options={{ headerShown: false }} />
+      <PayrollStack.Screen name="PayslipDetail" component={PayslipDetailScreen} options={{ title: 'Bordro Detayı' }} />
+    </PayrollStack.Navigator>
   );
 }
 
@@ -37,6 +86,7 @@ const TAB_ICONS = {
   'Çalışanlar': 'people-outline',
   'Yönetim': 'shield-checkmark-outline',
   'İzinlerim': 'calendar-outline',
+  'Bordrom': 'cash-outline',
   'Profil': 'person-outline',
 };
 
@@ -64,7 +114,10 @@ export default function RootNavigator() {
             <Tab.Screen name="Yönetim" component={AdminScreen} />
           </>
         ) : (
-          <Tab.Screen name="İzinlerim" component={LeaveScreen} />
+          <>
+            <Tab.Screen name="İzinlerim" component={LeaveStackScreen} />
+            <Tab.Screen name="Bordrom" component={PayrollStackScreen} />
+          </>
         )}
 
         <Tab.Screen name="Profil" component={ProfileScreen} />

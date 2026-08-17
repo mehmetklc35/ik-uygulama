@@ -3,8 +3,9 @@
 // gelen currentUser zaten bir çalışan. Sadece kendi izinlerini employeeId ile filtreliyoruz.
 
 import React from 'react';
-import { View, Text, StyleSheet, FlatList } from 'react-native';
+import { View, Text, StyleSheet, FlatList, TouchableOpacity } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { Ionicons } from '@expo/vector-icons';
 import { colors, spacing, radius } from '../theme/theme';
 import { useAuth } from '../context/AuthContext';
 import { useLeaves } from '../context/LeaveContext';
@@ -15,14 +16,22 @@ function badgeColor(status) {
   return colors.warning;
 }
 
-export default function LeaveScreen() {
+export default function LeaveScreen({ navigation }) {
   const { currentUser } = useAuth();
   const { requests } = useLeaves();
   const myRequests = requests.filter((r) => r.employeeId === currentUser.id);
 
   return (
     <SafeAreaView style={styles.container} edges={['top']}>
-      <Text style={styles.title}>İzinlerim</Text>
+      <View style={styles.header}>
+        <Text style={styles.title}>İzinlerim</Text>
+        <TouchableOpacity
+          style={styles.addButton}
+          onPress={() => navigation.navigate('LeaveRequestForm')}
+        >
+          <Ionicons name="add" size={24} color="#fff" />
+        </TouchableOpacity>
+      </View>
 
       <FlatList
         data={myRequests}
@@ -51,7 +60,15 @@ export default function LeaveScreen() {
 
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: colors.background },
-  title: { fontSize: 24, fontWeight: '700', color: colors.text, paddingHorizontal: spacing.md, paddingTop: spacing.sm },
+  header: {
+    flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center',
+    paddingHorizontal: spacing.md, paddingTop: spacing.sm,
+  },
+  title: { fontSize: 24, fontWeight: '700', color: colors.text },
+  addButton: {
+    width: 40, height: 40, borderRadius: 20,
+    backgroundColor: colors.primary, alignItems: 'center', justifyContent: 'center',
+  },
   card: { backgroundColor: colors.card, borderRadius: radius.md, padding: spacing.md, marginBottom: spacing.sm },
   cardTop: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   type: { fontSize: 15, fontWeight: '600', color: colors.text },

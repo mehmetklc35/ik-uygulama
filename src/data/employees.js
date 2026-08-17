@@ -11,7 +11,8 @@ export const employees = [
     email: 'ayse.yilmaz@sirket.com',
     phone: '0532 111 22 33',
     startDate: '12.03.2021',
-    role: 'admin', // -> tüm veriyi görebilir, izinleri onaylayabilir
+    role: 'admin',
+    salary: 45000, // brüt aylık maaş (TL) - bordro modülü için
   },
   {
     id: '2',
@@ -21,7 +22,8 @@ export const employees = [
     email: 'mehmet.demir@sirket.com',
     phone: '0533 222 33 44',
     startDate: '05.09.2019',
-    role: 'employee', // -> sadece kendi verisini görür
+    role: 'employee',
+    salary: 70000,
   },
   {
     id: '3',
@@ -32,6 +34,7 @@ export const employees = [
     phone: '0535 333 44 55',
     startDate: '18.01.2022',
     role: 'employee',
+    salary: 65000,
   },
   {
     id: '4',
@@ -42,6 +45,7 @@ export const employees = [
     phone: '0536 444 55 66',
     startDate: '02.06.2023',
     role: 'employee',
+    salary: 40000,
   },
   {
     id: '5',
@@ -52,5 +56,6 @@ export const employees = [
     phone: '0537 555 66 77',
     startDate: '22.11.2022',
     role: 'employee',
+    salary: 55000,
   },
 ];

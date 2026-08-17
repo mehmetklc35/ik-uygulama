@@ -17,9 +17,11 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { colors, spacing, radius } from '../theme/theme';
 import { useAuth } from '../context/AuthContext';
+import { useEmployees } from '../context/EmployeeContext';
 
 export default function LoginScreen() {
   const { login } = useAuth();
+  const { employees } = useEmployees();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
@@ -36,7 +38,7 @@ export default function LoginScreen() {
 
     setLoading(true);
     try {
-      await login(email, password);
+      await login(email, password, employees);
       // Başarılı olursa App.js'teki currentUser değişir ve
       // otomatik olarak ana uygulamaya (Tab Navigator) geçilir.
     } catch (err) {

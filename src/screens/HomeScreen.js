@@ -6,9 +6,9 @@ import React from 'react';
 import { View, Text, StyleSheet, ScrollView } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { colors, spacing } from '../theme/theme';
-import { employees } from '../data/employees';
 import { useAuth } from '../context/AuthContext';
 import { useLeaves } from '../context/LeaveContext';
+import { useEmployees } from '../context/EmployeeContext';
 import SummaryCard from '../components/SummaryCard';
 
 function statusStyle(status) {
@@ -32,6 +32,7 @@ function LeaveRow({ item, showName }) {
 export default function HomeScreen() {
   const { currentUser } = useAuth();
   const { requests } = useLeaves();
+  const { employees } = useEmployees();
   const isAdmin = currentUser.role === 'admin';
 
   if (isAdmin) {
