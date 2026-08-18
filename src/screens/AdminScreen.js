@@ -2,7 +2,7 @@ import React from 'react';
 import { View, Text, StyleSheet, ScrollView, TouchableOpacity } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
-import { colors, spacing, radius } from '../theme/theme';
+import { colors, spacing, radius, fonts } from '../theme/theme';
 import { useLeaves } from '../context/LeaveContext';
 
 function badgeColor(status) {
@@ -72,7 +72,7 @@ export default function AdminScreen() {
 
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: colors.background },
-  title: { fontSize: 24, fontWeight: '700', color: colors.text, paddingHorizontal: spacing.md, paddingTop: spacing.sm },
+  title: { fontSize: 24, fontFamily: fonts.display, color: colors.text, paddingHorizontal: spacing.md, paddingTop: spacing.sm },
   subtitle: { fontSize: 13, color: colors.textMuted, paddingHorizontal: spacing.md, marginTop: 2 },
   sectionTitle: { fontSize: 15, fontWeight: '700', color: colors.text, marginTop: spacing.sm, marginBottom: spacing.sm },
   emptyText: { fontSize: 13, color: colors.textMuted, fontStyle: 'italic', marginBottom: spacing.md },

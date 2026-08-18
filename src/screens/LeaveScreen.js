@@ -6,9 +6,10 @@ import React from 'react';
 import { View, Text, StyleSheet, FlatList, TouchableOpacity } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
-import { colors, spacing, radius } from '../theme/theme';
+import { colors, spacing, radius, fonts, shadow } from '../theme/theme';
 import { useAuth } from '../context/AuthContext';
 import { useLeaves } from '../context/LeaveContext';
+import FloatingAddButton from '../components/FloatingAddButton';
 
 function badgeColor(status) {
   if (status === 'Onaylandı') return colors.success;
@@ -25,12 +26,7 @@ export default function LeaveScreen({ navigation }) {
     <SafeAreaView style={styles.container} edges={['top']}>
       <View style={styles.header}>
         <Text style={styles.title}>İzinlerim</Text>
-        <TouchableOpacity
-          style={styles.addButton}
-          onPress={() => navigation.navigate('LeaveRequestForm')}
-        >
-          <Ionicons name="add" size={24} color="#fff" />
-        </TouchableOpacity>
+        <FloatingAddButton onPress={() => navigation.navigate('LeaveRequestForm')} />
       </View>
 
       <FlatList
@@ -41,7 +37,7 @@ export default function LeaveScreen({ navigation }) {
           <Text style={styles.emptyText}>Henüz bir izin talebin bulunmuyor.</Text>
         }
         renderItem={({ item }) => (
-          <View style={styles.card}>
+          <View style={[styles.card, shadow.sm]}>
             <View style={styles.cardTop}>
               <Text style={styles.type}>{item.type}</Text>
               <View style={[styles.badge, { backgroundColor: badgeColor(item.status) + '20' }]}>
@@ -64,7 +60,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center',
     paddingHorizontal: spacing.md, paddingTop: spacing.sm,
   },
-  title: { fontSize: 24, fontWeight: '700', color: colors.text },
+  title: { fontSize: 24, fontFamily: fonts.display, color: colors.text },
   addButton: {
     width: 40, height: 40, borderRadius: 20,
     backgroundColor: colors.primary, alignItems: 'center', justifyContent: 'center',

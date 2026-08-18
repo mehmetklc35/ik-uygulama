@@ -1,20 +1,30 @@
-// Bunu ayrı bir dosyaya çıkarmamızın sebebi: hem HomeScreen hem AdminScreen
-// aynı görünümde "özet kartı" kullanıyor. Aynı kodu iki yere kopyalamak yerine
-// tek bir bileşen yazıp iki yerde de import ediyoruz — React'te "component reuse".
+// Hem HomeScreen hem AdminScreen aynı "özet kartı" görünümünü kullanıyor.
+// Yatay (ikon solda, sayı+etiket sağda) düzen - eskiden dikey yığılan
+// (ikon üstte, sayı altta, etiket en altta) haliyle çok daha uzundu.
 
 import React from 'react';
 import { View, Text, StyleSheet } from 'react-native';
+import { LinearGradient } from 'expo-linear-gradient';
 import { Ionicons } from '@expo/vector-icons';
-import { colors, spacing, radius } from '../theme/theme';
+import { colors, spacing, radius, shadow, fonts } from '../theme/theme';
 
-export default function SummaryCard({ icon, label, value, color = colors.primary }) {
+export default function SummaryCard({ icon, label, value, gradientColors }) {
+  const grad = gradientColors || [colors.primary, colors.primaryDark];
+
   return (
-    <View style={styles.card}>
-      <View style={[styles.iconWrap, { backgroundColor: color + '20' }]}>
-        <Ionicons name={icon} size={22} color={color} />
+    <View style={[styles.card, shadow.sm]}>
+      <LinearGradient
+        colors={grad}
+        start={{ x: 0, y: 0 }}
+        end={{ x: 1, y: 1 }}
+        style={styles.iconWrap}
+      >
+        <Ionicons name={icon} size={15} color="#fff" />
+      </LinearGradient>
+      <View style={{ flex: 1 }}>
+        <Text style={styles.value} numberOfLines={1}>{value}</Text>
+        <Text style={styles.label} numberOfLines={1}>{label}</Text>
       </View>
-      <Text style={styles.value}>{value}</Text>
-      <Text style={styles.label}>{label}</Text>
     </View>
   );
 }
@@ -22,18 +32,21 @@ export default function SummaryCard({ icon, label, value, color = colors.primary
 const styles = StyleSheet.create({
   card: {
     flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
     backgroundColor: colors.card,
     borderRadius: radius.md,
-    padding: spacing.md,
+    paddingVertical: spacing.sm,
+    paddingHorizontal: spacing.sm,
+    gap: spacing.sm,
   },
   iconWrap: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
+    width: 32,
+    height: 32,
+    borderRadius: 10,
     alignItems: 'center',
     justifyContent: 'center',
-    marginBottom: spacing.sm,
   },
-  value: { fontSize: 22, fontWeight: '700', color: colors.text },
-  label: { fontSize: 12, color: colors.textMuted, marginTop: 2 },
+  value: { fontSize: 15, fontFamily: fonts.display, color: colors.text },
+  label: { fontSize: 10.5, fontFamily: fonts.body, color: colors.textMuted, marginTop: 1 },
 });

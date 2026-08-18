@@ -65,6 +65,26 @@ export default function EmployeeDetailScreen({ route, navigation }) {
         <Ionicons name="cash-outline" size={18} color={colors.primary} />
         <Text style={styles.payrollButtonText}>Bordro Geçmişi</Text>
       </TouchableOpacity>
+
+      <TouchableOpacity
+        style={styles.payrollButton}
+        onPress={() =>
+          navigation.navigate('EmployeePerformance', { employeeId: employee.id, employeeName: employee.name })
+        }
+      >
+        <Ionicons name="star-outline" size={18} color={colors.primary} />
+        <Text style={styles.payrollButtonText}>Performans Değerlendirmeleri</Text>
+      </TouchableOpacity>
+
+      <TouchableOpacity
+        style={styles.payrollButton}
+        onPress={() =>
+          navigation.navigate('EmployeeAttendance', { employeeId: employee.id, employeeName: employee.name })
+        }
+      >
+        <Ionicons name="time-outline" size={18} color={colors.primary} />
+        <Text style={styles.payrollButtonText}>Mesai Geçmişi</Text>
+      </TouchableOpacity>
     </SafeAreaView>
   );
 }

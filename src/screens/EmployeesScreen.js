@@ -6,8 +6,9 @@ import React, { useMemo, useState } from 'react';
 import { View, Text, StyleSheet, FlatList, TouchableOpacity, TextInput } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
-import { colors, spacing, radius } from '../theme/theme';
+import { colors, spacing, radius, fonts, shadow } from '../theme/theme';
 import { useEmployees } from '../context/EmployeeContext';
+import FloatingAddButton from '../components/FloatingAddButton';
 
 function initials(name) {
   return name.split(' ').map((p) => p[0]).join('').slice(0, 2).toUpperCase();
@@ -49,12 +50,7 @@ export default function EmployeesScreen({ navigation }) {
           <Text style={styles.title}>Çalışanlar</Text>
           <Text style={styles.count}>{filtered.length} / {employees.length} kişi</Text>
         </View>
-        <TouchableOpacity
-          style={styles.addButton}
-          onPress={() => navigation.navigate('EmployeeForm', { mode: 'add' })}
-        >
-          <Ionicons name="add" size={24} color="#fff" />
-        </TouchableOpacity>
+        <FloatingAddButton onPress={() => navigation.navigate('EmployeeForm', { mode: 'add' })} />
       </View>
 
       <View style={styles.searchWrap}>
@@ -100,7 +96,7 @@ export default function EmployeesScreen({ navigation }) {
         }
         renderItem={({ item }) => (
           <TouchableOpacity
-            style={styles.row}
+            style={[styles.row, shadow.sm]}
             onPress={() => navigation.navigate('EmployeeDetail', { employee: item })}
           >
             <View style={styles.avatar}>
@@ -127,7 +123,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.md,
     paddingTop: spacing.sm,
   },
-  title: { fontSize: 24, fontWeight: '700', color: colors.text },
+  title: { fontSize: 24, fontFamily: fonts.display, color: colors.text },
   count: { fontSize: 13, color: colors.textMuted },
   addButton: {
     width: 40, height: 40, borderRadius: 20,

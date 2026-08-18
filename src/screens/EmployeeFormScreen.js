@@ -17,6 +17,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { colors, spacing, radius } from '../theme/theme';
 import { useEmployees } from '../context/EmployeeContext';
+import GradientButton from '../components/GradientButton';
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const DATE_REGEX = /^\d{2}\.\d{2}\.\d{4}$/;
@@ -121,7 +122,7 @@ export default function EmployeeFormScreen({ route, navigation }) {
 
         <FormField
           label="Departman"
-          placeholder="Örn. Yazılım"
+          placeholder="Örn. Teknik Servis"
           value={department}
           onChangeText={setDepartment}
         />
@@ -137,7 +138,7 @@ export default function EmployeeFormScreen({ route, navigation }) {
 
         <FormField
           label="E-posta"
-          placeholder="ornek@sirket.com"
+          placeholder="ornek@hunerm.com"
           autoCapitalize="none"
           keyboardType="email-address"
           value={email}
@@ -182,9 +183,7 @@ export default function EmployeeFormScreen({ route, navigation }) {
           </TouchableOpacity>
         </View>
 
-        <TouchableOpacity style={styles.saveButton} onPress={handleSave}>
-          <Text style={styles.saveButtonText}>{isEdit ? 'Değişiklikleri Kaydet' : 'Çalışanı Ekle'}</Text>
-        </TouchableOpacity>
+        <GradientButton title={isEdit ? "Değişiklikleri Kaydet" : "Çalışanı Ekle"} onPress={handleSave} style={{ marginTop: spacing.sm }} />
 
         {isEdit && (
           <TouchableOpacity style={styles.deleteButton} onPress={handleDelete}>

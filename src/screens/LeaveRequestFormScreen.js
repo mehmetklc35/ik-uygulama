@@ -4,6 +4,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { colors, spacing, radius } from '../theme/theme';
 import { useAuth } from '../context/AuthContext';
 import { useLeaves } from '../context/LeaveContext';
+import GradientButton from '../components/GradientButton';
 
 const LEAVE_TYPES = ['Yıllık İzin', 'Hastalık İzni', 'Mazeret İzni'];
 const DATE_REGEX = /^\d{2}\.\d{2}\.\d{4}$/;
@@ -89,9 +90,7 @@ export default function LeaveRequestFormScreen({ navigation }) {
         />
         {!!errors.endDate && <Text style={styles.error}>{errors.endDate}</Text>}
 
-        <TouchableOpacity style={styles.submitButton} onPress={handleSubmit}>
-          <Text style={styles.submitButtonText}>Talebi Gönder</Text>
-        </TouchableOpacity>
+        <GradientButton title="Talebi Gönder" onPress={handleSubmit} style={{ marginTop: spacing.lg }} />
 
         <Text style={styles.hint}>
           Talebin "Bekliyor" durumunda oluşturulur, yöneticinin onayından sonra durumu güncellenir.

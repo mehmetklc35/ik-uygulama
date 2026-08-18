@@ -1,7 +1,7 @@
 {
   "expo": {
-    "name": "hr-app",
-    "slug": "hr-app",
+    "name": "Hüner Mühendislik İK",
+    "slug": "huner-ik",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
@@ -11,7 +11,7 @@
     },
     "android": {
       "adaptiveIcon": {
-        "backgroundColor": "#E6F4FE",
+        "backgroundColor": "#101E5A",
         "foregroundImage": "./assets/android-icon-foreground.png",
         "backgroundImage": "./assets/android-icon-background.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"

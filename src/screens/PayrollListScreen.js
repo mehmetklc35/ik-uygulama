@@ -7,7 +7,7 @@ import React from 'react';
 import { View, Text, StyleSheet, FlatList } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
-import { colors, spacing, radius } from '../theme/theme';
+import { colors, spacing, radius, fonts, shadow } from '../theme/theme';
 import { useAuth } from '../context/AuthContext';
 import { usePayroll } from '../context/PayrollContext';
 import { formatCurrency } from '../utils/format';
@@ -30,7 +30,7 @@ export default function PayrollListScreen({ route, navigation }) {
         contentContainerStyle={{ padding: spacing.md }}
         ListEmptyComponent={<Text style={styles.emptyText}>Henüz bordro kaydı yok.</Text>}
         renderItem={({ item }) => (
-          <View style={styles.row}>
+          <View style={[styles.row, shadow.sm]}>
             <View style={styles.iconWrap}>
               <Ionicons name="document-text-outline" size={20} color={colors.primary} />
             </View>
@@ -53,7 +53,7 @@ export default function PayrollListScreen({ route, navigation }) {
 
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: colors.background },
-  title: { fontSize: 24, fontWeight: '700', color: colors.text, paddingHorizontal: spacing.md, paddingTop: spacing.sm },
+  title: { fontSize: 24, fontFamily: fonts.display, color: colors.text, paddingHorizontal: spacing.md, paddingTop: spacing.sm },
   row: {
     flexDirection: 'row', alignItems: 'center', backgroundColor: colors.card,
     borderRadius: radius.md, padding: spacing.md, marginBottom: spacing.sm,
